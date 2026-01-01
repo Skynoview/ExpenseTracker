@@ -11,17 +11,11 @@ router.get("/transactions", authMiddleware, async (req, res) => {
 
 router.post("/transactions/add", authMiddleware, async (req, res) => {
   try {
-    const transaction = await Transaction.create(req.body);
-
-    res.json({
-      success: true,
-      message: "Transaction saved",
-      data: transaction,
-    });
-  } catch (err) {
+    const addtransaction = await Transaction.create(req.body);
+    res.json(addtransaction);
+  } catch (error) {
     res.status(400).json({
-      success: false,
-      message: err.message,
+      message: error.message,
     });
   }
 });

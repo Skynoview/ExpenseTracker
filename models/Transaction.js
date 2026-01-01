@@ -26,8 +26,7 @@ const TransactionSchema = new mongoose.Schema(
     },
     paymentApp: {
       type: String,
-      enum: ["GPay", "Paytm", "Navi", "PhonePe"],
-      default: null,
+      enum: ["", "Cash", "GPay", "Paytm", "Navi", "PhonePe"],
     },
     date: {
       type: Date,
@@ -39,5 +38,30 @@ const TransactionSchema = new mongoose.Schema(
     versionKey: false,
   }
 );
+
+TransactionSchema.pre("save", function () {
+  if (this.mode === "offline") {
+    this.paymentApp = "Cash";
+  }
+
+  if (this.mode === "online" && !this.paymentApp) {
+    throw new Error("paymentApp is required when mode is online");
+  }
+});
+
+TransactionSchema.pre("findOneAndUpdate", function () {
+  const update = this.getUpdate();
+  if (!update) return;
+
+  if (update.mode === "offline") {
+    update.paymentApp = "Cash";
+  }
+
+  if (update.mode === "online" && !update.paymentApp) {
+    throw new Error("paymentApp is required when mode is online");
+  }
+
+  this.setUpdate(update);
+});
 
 module.exports = mongoose.model("Transaction", TransactionSchema);
