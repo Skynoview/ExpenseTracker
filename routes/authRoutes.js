@@ -7,9 +7,9 @@ const rateLimit = require("express-rate-limit");
 const router = express.Router();
 
 const loginLimiter = rateLimit({
-  windowMs: 10 * 60 * 1000, 
+  windowMs: 1 * 60 * 1000, 
   max: 5,
-  message: "Too many login attempts, try later"
+  message: "Too many login attempts, try later after 1 minute"
 });
 
 router.post("/login",loginLimiter, async (req, res) => {
